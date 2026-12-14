@@ -77,7 +77,7 @@ def parse_master(text: str, base: str) -> str:
     lines = text.splitlines()
     for i, line in enumerate(lines):
         if line.startswith("#EXT-X-STREAM-INF"):
-            m = re.search(r"BANDWIDTH=(\d+)", line)
+            m = re.search(r"[:,]BANDWIDTH=(\d+)", line)  # the peak rate, not AVERAGE-BANDWIDTH
             nxt = next((x.strip() for x in lines[i + 1:] if x.strip() and not x.startswith("#")), "")
             if m and nxt and int(m.group(1)) > bw:
                 best, bw = urllib.parse.urljoin(base, nxt), int(m.group(1))
