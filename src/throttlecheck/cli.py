@@ -118,11 +118,22 @@ def render(control: float, verdicts: list[Verdict], console: Console) -> None:
     console.print()
 
 
+def positive(kind):
+    def parse(text: str):
+        value = kind(text)
+        if not 0 < value < float("inf"):  # also rejects nan
+            raise argparse.ArgumentTypeError(f"must be a number more than 0, not {text}")
+        return value
+    parse.__name__ = kind.__name__  # argparse names the type in "invalid int value" errors
+    return parse
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="throttlecheck", description="Check whether your internet provider slows down "
                                  "Netflix, streaming video or big downloads compared with a neutral control.")
-    ap.add_argument("--seconds", type=float, default=8, help="how long to download from each service (default 8)")
-    ap.add_argument("--streams", type=int, default=4, help="parallel connections per service (default 4)")
+    ap.add_argument("--seconds", type=positive(float), default=8,
+                    help="how long to download from each service (default 8)")
+    ap.add_argument("--streams", type=positive(int), default=4, help="parallel connections per service (default 4)")
     ap.add_argument("--only", nargs="+", metavar="NAME", help="only these services (e.g. netflix apple)")
     ap.add_argument("--json", action="store_true")
     ap.add_argument("-V", "--version", action="version", version=f"throttlecheck {__version__}")

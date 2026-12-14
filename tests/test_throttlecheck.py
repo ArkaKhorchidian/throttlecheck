@@ -85,6 +85,16 @@ def test_judge():
     assert no_control.label == cli.FAILED and no_control.ratio == 0 and "control" in no_control.why
 
 
+@pytest.mark.parametrize("args", [["--streams", "0"], ["--streams", "-2"], ["--seconds", "0"],
+                                  ["--seconds", "-1"], ["--seconds", "nan"], ["--seconds", "inf"],
+                                  ["--streams", "two"]])
+def test_rejects_bad_seconds_and_streams(monkeypatch, capsys, args):
+    monkeypatch.setattr(cli, "run", lambda *a, **k: pytest.fail("should not start downloading"))
+    with pytest.raises(SystemExit) as e:
+        cli.main(args)
+    assert e.value.code == 2 and args[0] in capsys.readouterr().err
+
+
 def test_fast_com_parsing():
     assert services.fast_script('<script src="/app-1a2b3c.js"></script>') == "/app-1a2b3c.js"
     assert services.fast_token('...,token:"YXNkZmFzZGxmbnNkYWZoYXNk",urlCount:5') == "YXNkZmFzZGxmbnNkYWZoYXNk"
