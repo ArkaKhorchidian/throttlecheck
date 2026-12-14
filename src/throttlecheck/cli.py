@@ -30,7 +30,9 @@ class Verdict:
 def judge(control: float, m: Measurement) -> Verdict:
     if m.error or not m.mbps:
         return Verdict(m, 0, FAILED, m.error or "no data")
-    ratio = m.mbps / control if control else 1.0
+    if not control:
+        return Verdict(m, 0, FAILED, "the control failed, so there's nothing to compare this against")
+    ratio = m.mbps / control
     flat = m.steadiness < 0.08 and len(m.samples) >= 6
     if ratio < 0.6 and flat:
         return Verdict(m, ratio, THROTTLED, f"held flat at {m.mbps:.1f} Mbps the whole time: a rate limit, not a "
