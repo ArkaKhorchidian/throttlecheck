@@ -149,3 +149,17 @@ def test_share_line_clean():
     v = [cli.Verdict(Measurement(CONTROL, 300), 1, cli.NORMAL, ""), cli.Verdict(Measurement("Netflix", 290), .97,
                                                                                 cli.NORMAL, "")]
     assert cli.share_line(300, v).startswith("No throttling on my connection (300 Mbps")
+
+
+def test_only_selects_services_and_rejects_unknown_names(monkeypatch, capsys):
+    ran = []
+    monkeypatch.setattr(cli, "run", lambda svcs, *a, **k: (ran.append([s.name for s in svcs]), (0.0, []))[1])
+    monkeypatch.setattr(cli, "render", lambda *a: None)
+    cli.main(["--only", "netflix", "apple"])  # the example from --help
+    assert ran[-1] == [CONTROL, "Netflix", "Streaming video (HLS)"]
+    cli.main(["--only", "AWS"])
+    assert ran[-1] == [CONTROL, "Amazon CloudFront"]
+    with pytest.raises(SystemExit) as e:
+        cli.main(["--only", "netflix", "nflx"])
+    assert e.value.code == 2 and "'nflx'" in capsys.readouterr().err
+    assert len(ran) == 2  # nothing was downloaded for the typo

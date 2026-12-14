@@ -19,6 +19,11 @@ class Service:
     kind: str  # "control", "video", "download"
     urls: Callable[[], Iterator[str]]
     where: Callable[[], str] = lambda: ""
+    aliases: tuple[str, ...] = ()  # other words --only accepts for this service
+
+    def matches(self, word: str) -> bool:
+        word = word.lower()
+        return word in self.name.lower() or word in self.aliases
 
 
 def read(url: str, limit: int = 2_000_000, opener=open_url) -> str:
@@ -125,10 +130,11 @@ def default_services(opener=open_url) -> list[Service]:
         Service("Netflix", "video", lazy(nf.urls), nf.where),
         Service("Streaming video (HLS)", "video", lazy(hls(
             "https://devstreaming-cdn.apple.com/videos/streaming/examples/img_bipbop_adv_example_ts/master.m3u8",
-            opener))),
+            opener)), aliases=("apple", "hls")),
         Service("Google downloads", "download",
                 repeat("https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb")),
         Service("Microsoft downloads", "download",
                 repeat("https://update.code.visualstudio.com/latest/linux-x64/stable")),
-        Service("Amazon CloudFront", "download", repeat("https://awscli.amazonaws.com/AWSCLIV2.pkg")),
+        Service("Amazon CloudFront", "download", repeat("https://awscli.amazonaws.com/AWSCLIV2.pkg"),
+                aliases=("aws",)),
     ]
