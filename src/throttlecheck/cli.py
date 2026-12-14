@@ -137,8 +137,8 @@ def main(argv: list[str] | None = None) -> int:
             {"service": v.m.service, "mbps": round(v.m.mbps, 2), "ratio": round(v.ratio, 3), "verdict": v.label,
              "why": v.why, "steadiness": round(v.m.steadiness, 3), "megabytes": round(v.m.megabytes, 1),
              "server": v.m.where, "error": v.m.error} for v in verdicts]}, indent=2))
-        return 0
-    render(control, verdicts, console)
+    else:
+        render(control, verdicts, console)
     return 0 if control else 2
 
 
