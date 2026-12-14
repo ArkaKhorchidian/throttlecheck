@@ -130,8 +130,12 @@ def main(argv: list[str] | None = None) -> int:
     console = Console(stderr=a.json, highlight=False)
     services = default_services()
     if a.only:
-        want = [w.lower() for w in a.only]
-        services = [s for s in services if s.kind == "control" or any(w in s.name.lower() for w in want)]
+        tested = [s for s in services if s.kind != "control"]
+        unknown = [w for w in a.only if not any(s.matches(w) for s in tested)]
+        if unknown:
+            ap.error(f"no service matches {', '.join(map(repr, unknown))}; try netflix, apple, google, microsoft or "
+                     "amazon")
+        services = [s for s in services if s.kind == "control" or any(s.matches(w) for w in a.only)]
     with console.status("Starting…") as status:
         control, verdicts = run(services, a.seconds, a.streams, progress=status.update)
     if a.json:
