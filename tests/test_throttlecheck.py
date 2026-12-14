@@ -128,6 +128,16 @@ def test_lazy_swallows_errors():
     assert list(services.lazy(boom)()) == []
 
 
+@pytest.mark.parametrize("args", [[], ["--json"]])
+def test_exit_code_when_control_fails(monkeypatch, capsys, args):
+    def fake(name, urls, s, n):
+        return Measurement(name, error="timed out") if name == CONTROL else Measurement(name, 50.0)
+    monkeypatch.setattr(cli, "measure", fake)
+    assert cli.main(["--only", "google"] + args) == 2  # same status for scripts as for people
+    if args:
+        assert json.loads(capsys.readouterr().out)["control_mbps"] == 0
+
+
 def test_run_render_and_share(server, monkeypatch):
     monkeypatch.setattr(cli, "measure", lambda name, urls, s, n: speed.measure(name, urls, 2.5, 2, 0.5, local_open))
     svcs = [Service(CONTROL, "control", lambda: itertools.repeat(server + "/fast")),
