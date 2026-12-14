@@ -81,6 +81,8 @@ def test_judge():
     flat = cli.judge(400, m(4.8, [4.8, 4.81, 4.79, 4.8, 4.8, 4.82, 4.8]))
     assert flat.label == cli.THROTTLED and "flat" in flat.why
     assert cli.judge(400, Measurement("x", error="timed out")).label == cli.FAILED
+    no_control = cli.judge(0, m(4.8, [4.8] * 8))  # control unreachable: no basis for "Normal"
+    assert no_control.label == cli.FAILED and no_control.ratio == 0 and "control" in no_control.why
 
 
 def test_fast_com_parsing():
