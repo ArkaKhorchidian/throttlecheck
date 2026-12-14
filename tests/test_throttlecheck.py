@@ -120,6 +120,10 @@ def test_hls():
     pages = {base: MASTER, "https://cdn.example/stream/v9/prog_index.m3u8": MEDIA}
     urls = services.hls(base, opener=lambda u, timeout=10: io.BytesIO(pages[u].encode()))()
     assert [next(urls) for _ in range(4)][-1].endswith("init.mp4")  # cycles
+    # AVERAGE-BANDWIDTH is optional and comes first on Apple's playlists; rank by the peak BANDWIDTH attribute
+    mixed = ("#EXTM3U\n#EXT-X-STREAM-INF:AVERAGE-BANDWIDTH=1000000,BANDWIDTH=9000000\nhigh.m3u8\n"
+             "#EXT-X-STREAM-INF:BANDWIDTH=5000000\nmid.m3u8\n")
+    assert services.parse_master(mixed, base) == "https://cdn.example/stream/high.m3u8"
 
 
 def test_lazy_swallows_errors():
